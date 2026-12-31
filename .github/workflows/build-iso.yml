@@ -29,6 +29,20 @@ jobs:
             syslinux-common grub-pc-bin grub-efi-amd64-bin \
             mtools dosfstools
 
+      - name: Prepare BIOS bootloader assets for live-build
+        run: |
+          sudo mkdir -p /root/isolinux
+          sudo cp /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+          for module in vesamenu.c32 ldlinux.c32 libcom32.c32 libutil.c32 libgpl.c32 libmenu.c32; do
+            source="/usr/lib/syslinux/modules/bios/$module"
+            if [ -f "$source" ]; then
+              sudo cp "$source" "/root/isolinux/$module"
+            fi
+          done
+          test -s /root/isolinux/isolinux.bin
+          test -s /root/isolinux/vesamenu.c32
+          ls -lh /root/isolinux
+
       - name: Fix Debian Contents index path in live-build
         run: |
           SCRIPT=/usr/lib/live/build/lb_chroot_linux-image
