@@ -1,8 +1,6 @@
 # RASHEED OS Royal Edition - lightweight desktop for 2 GB RAM
 live-boot
 live-config
-live-config-systemd
-systemd-sysv
 sudo
 network-manager
 xfce4
