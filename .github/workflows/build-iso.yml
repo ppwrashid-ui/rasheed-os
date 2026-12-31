@@ -36,7 +36,10 @@ jobs:
           DEST="config/bootloaders/isolinux"
           test -d "$SOURCE"
           sudo mkdir -p "$DEST"
-          sudo cp -aL "$SOURCE/." "$DEST/"
+          # Preserve symlinks here: the live-build package ships some dangling
+          # links in this template directory. The two required BIOS modules
+          # are installed as real files immediately below.
+          sudo cp -a "$SOURCE/." "$DEST/"
           ISOLINUX_BIN="/usr/lib/ISOLINUX/isolinux.bin"
           VESAMENU="/usr/lib/syslinux/modules/bios/vesamenu.c32"
           test -s "$ISOLINUX_BIN"
@@ -68,7 +71,8 @@ jobs:
             --binary-images iso-hybrid \
             --initsystem systemd \
             --security false \
-            --archive-areas "main contrib non-free-firmware" \\\n            --syslinux-theme live-build
+            --archive-areas "main contrib non-free-firmware" \
+            --syslinux-theme live-build
 
       - name: Build live ISO
         run: sudo lb build
