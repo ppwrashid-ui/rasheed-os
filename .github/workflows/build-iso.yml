@@ -56,8 +56,8 @@ jobs:
             fi
           done
           sudo ls -lh /root/isolinux
-          test -s /root/isolinux/isolinux.bin
-          test -s /root/isolinux/vesamenu.c32
+          sudo test -s /root/isolinux/isolinux.bin
+          sudo test -s /root/isolinux/vesamenu.c32
 
       - name: Fix Debian Contents index path in live-build
         run: |
