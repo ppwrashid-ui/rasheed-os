@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# Debian's librsvg2-bin provides rsvg-convert, while this live-build
+# version still invokes the legacy command name "rsvg".
+if command -v rsvg-convert >/dev/null 2>&1; then
+    ln -sf "$(command -v rsvg-convert)" /usr/bin/rsvg
+fi
+
+test -x /usr/bin/rsvg
+/usr/bin/rsvg --version
