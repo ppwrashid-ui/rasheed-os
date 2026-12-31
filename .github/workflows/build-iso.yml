@@ -32,7 +32,7 @@ jobs:
       - name: Stage BIOS bootloader assets at live-build host path
         run: |
           set -euxo pipefail
-          DEST="/root/isolinux"
+          DEST="$GITHUB_WORKSPACE/config/includes.chroot/root/isolinux"
           sudo mkdir -p "$DEST"
           ISOLINUX_BIN="$(dpkg -L isolinux | grep -E '/isolinux[.]bin$' | head -n 1)"
           VESAMENU="$(dpkg -L syslinux-common | grep -E '/vesamenu[.]c32$' | head -n 1)"
