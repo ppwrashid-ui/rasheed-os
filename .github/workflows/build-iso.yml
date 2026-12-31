@@ -44,21 +44,20 @@ jobs:
           test -f "$SCRIPT"
           echo "Detected live-build version:"
           lb --version
-          echo "Original rsvg references:"
+          echo "Original SVG conversion calls:"
           grep -n -C 2 'rsvg' "$SCRIPT"
-          # Match the exact legacy command forms used by this live-build release.
+          # Debian's rsvg-convert requires an explicit -o output option.
           sudo sed -i \
             -e 's|/usr/bin/rsvg\([[:space:]]\)|/usr/bin/rsvg-convert\1|g' \
-            -e 's|Chroot chroot "rsvg |Chroot chroot "rsvg-convert |g' \
-            -e 's|^[[:space:]]*rsvg --format|\trsvg-convert --format|g' \
+            -e 's|Chroot chroot "rsvg --format png --height 480 --width 640 splash.svg splash.png"|Chroot chroot "rsvg-convert --format png --height 480 --width 640 splash.svg -o splash.png"|g' \
+            -e 's|rsvg --format png --height 480 --width 640 "\${_TARGET}/splash.svg" "\${_TARGET}/splash.png"|rsvg-convert --format png --height 480 --width 640 "\${_TARGET}/splash.svg" -o "\${_TARGET}/splash.png"|g' \
             "$SCRIPT"
-          echo "Patched rsvg references:"
+          echo "Patched SVG conversion calls:"
           grep -n -C 2 'rsvg' "$SCRIPT"
-          grep -q '/usr/bin/rsvg-convert' "$SCRIPT"
-          grep -q 'Chroot chroot "rsvg-convert ' "$SCRIPT"
-          grep -q 'rsvg-convert --format' "$SCRIPT"
-          if grep -Eq 'Chroot chroot "rsvg |^[[:space:]]*rsvg --format|/usr/bin/rsvg[[:space:]]' "$SCRIPT"; then
-            echo "Legacy rsvg invocation remains in helper"
+          grep -q 'Chroot chroot "rsvg-convert --format png --height 480 --width 640 splash.svg -o splash.png"' "$SCRIPT"
+          grep -q 'rsvg-convert --format png --height 480 --width 640' "$SCRIPT"
+          if grep -Eq 'Chroot chroot "rsvg --|^[[:space:]]*rsvg --format' "$SCRIPT"; then
+            echo "Legacy SVG conversion invocation remains"
             exit 1
           fi
 
