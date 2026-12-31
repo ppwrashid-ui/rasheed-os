@@ -31,17 +31,33 @@ jobs:
 
       - name: Prepare BIOS bootloader assets for live-build
         run: |
+          set -euxo pipefail
           sudo mkdir -p /root/isolinux
-          sudo cp /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-          for module in vesamenu.c32 ldlinux.c32 libcom32.c32 libutil.c32 libgpl.c32 libmenu.c32; do
-            source="/usr/lib/syslinux/modules/bios/$module"
-            if [ -f "$source" ]; then
-              sudo cp "$source" "/root/isolinux/$module"
+          echo "Installed ISOLINUX files:"
+          dpkg -L isolinux | grep -E '/isolinux\.bin$' || true
+          echo "Installed Syslinux menu modules:"
+          dpkg -L syslinux-common | grep -E '/(vesamenu|menu)\.c32$' || true
+          ISOLINUX_BIN="$(dpkg -L isolinux | grep -E '/isolinux\.bin$' | head -n 1)"
+          VESAMENU="$(dpkg -L syslinux-common | grep -E '/vesamenu\.c32$' | head -n 1)"
+          if [ -z "$ISOLINUX_BIN" ] || [ ! -s "$ISOLINUX_BIN" ]; then
+            echo "::error::isolinux.bin not found in installed package"
+            exit 1
+          fi
+          if [ -z "$VESAMENU" ] || [ ! -s "$VESAMENU" ]; then
+            echo "::error::vesamenu.c32 not found in installed package"
+            exit 1
+          fi
+          sudo cp "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
+          sudo cp "$VESAMENU" /root/isolinux/vesamenu.c32
+          for module in ldlinux.c32 libcom32.c32 libutil.c32 libgpl.c32 libmenu.c32; do
+            MODULE_PATH="$(dpkg -L syslinux-common | grep -E "/$module$" | head -n 1 || true)"
+            if [ -n "$MODULE_PATH" ] && [ -s "$MODULE_PATH" ]; then
+              sudo cp "$MODULE_PATH" "/root/isolinux/$module"
             fi
           done
+          ls -lh /root/isolinux
           test -s /root/isolinux/isolinux.bin
           test -s /root/isolinux/vesamenu.c32
-          ls -lh /root/isolinux
 
       - name: Fix Debian Contents index path in live-build
         run: |
