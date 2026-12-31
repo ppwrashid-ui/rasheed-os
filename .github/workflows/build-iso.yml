@@ -27,7 +27,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso isolinux \
             syslinux-common grub-pc-bin grub-efi-amd64-bin \
-            mtools dosfstools
+            mtools dosfstools librsvg2-bin
+
+      - name: Provide legacy rsvg command for live-build
+        run: |
+          set -euxo pipefail
+          test -x /usr/bin/rsvg-convert
+          sudo ln -sf /usr/bin/rsvg-convert /usr/local/bin/rsvg
+          command -v rsvg
+          rsvg --version
 
       - name: Prepare local ISOLINUX theme for live-build
         run: |
