@@ -45,14 +45,20 @@ jobs:
           echo "Detected live-build version:"
           lb --version
           echo "Original rsvg references:"
-          grep -n -C 3 'rsvg' "$SCRIPT"
-          # This live-build package calls the obsolete command name. Debian's
-          # current librsvg package provides rsvg-convert instead.
-          sudo sed -i 's/\\<rsvg\\>/rsvg-convert/g' "$SCRIPT"
+          grep -n -C 2 'rsvg' "$SCRIPT"
+          # Match the exact legacy command forms used by this live-build release.
+          sudo sed -i \
+            -e 's|/usr/bin/rsvg\([[:space:]]\)|/usr/bin/rsvg-convert\1|g' \
+            -e 's|Chroot chroot "rsvg |Chroot chroot "rsvg-convert |g' \
+            -e 's|^[[:space:]]*rsvg --format|\trsvg-convert --format|g' \
+            "$SCRIPT"
           echo "Patched rsvg references:"
-          grep -n -C 3 'rsvg' "$SCRIPT"
-          if grep -Eq '(^|[^[:alnum:]_-])rsvg([^[:alnum:]_-]|$)' "$SCRIPT"; then
-            echo "Legacy rsvg command remains in helper"
+          grep -n -C 2 'rsvg' "$SCRIPT"
+          grep -q '/usr/bin/rsvg-convert' "$SCRIPT"
+          grep -q 'Chroot chroot "rsvg-convert ' "$SCRIPT"
+          grep -q 'rsvg-convert --format' "$SCRIPT"
+          if grep -Eq 'Chroot chroot "rsvg |^[[:space:]]*rsvg --format|/usr/bin/rsvg[[:space:]]' "$SCRIPT"; then
+            echo "Legacy rsvg invocation remains in helper"
             exit 1
           fi
 
