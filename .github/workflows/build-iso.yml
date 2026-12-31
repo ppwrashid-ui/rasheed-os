@@ -37,6 +37,25 @@ jobs:
           command -v rsvg
           rsvg --version
 
+      - name: Patch legacy rsvg call in live-build syslinux helper
+        run: |
+          set -euxo pipefail
+          SCRIPT=/usr/lib/live/build/lb_binary_syslinux
+          test -f "$SCRIPT"
+          echo "Detected live-build version:"
+          lb --version
+          echo "Original rsvg references:"
+          grep -n -C 3 'rsvg' "$SCRIPT"
+          # This live-build package calls the obsolete command name. Debian's
+          # current librsvg package provides rsvg-convert instead.
+          sudo sed -i 's/\\<rsvg\\>/rsvg-convert/g' "$SCRIPT"
+          echo "Patched rsvg references:"
+          grep -n -C 3 'rsvg' "$SCRIPT"
+          if grep -Eq '(^|[^[:alnum:]_-])rsvg([^[:alnum:]_-]|$)' "$SCRIPT"; then
+            echo "Legacy rsvg command remains in helper"
+            exit 1
+          fi
+
       - name: Prepare local ISOLINUX theme for live-build
         run: |
           set -euxo pipefail
