@@ -84,9 +84,9 @@ jobs:
           # gfxboot archive. Ubuntu mode used to create it; Debian mode does not.
           # A valid empty newc archive satisfies the extraction step safely.
           command -v cpio
-          (cd "$DEST" && printf '' | cpio --quiet -o -H newc > bootlogo)
-          test -s "$DEST/bootlogo"
-          cpio -it < "$DEST/bootlogo"
+          sudo sh -c 'cd "$1" && printf "" | cpio --quiet -o -H newc > bootlogo' sh "$DEST"
+          sudo test -s "$DEST/bootlogo"
+          sudo cpio -it < "$DEST/bootlogo"
           echo "Prepared local bootloader theme:"
           find "$DEST" -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
 
