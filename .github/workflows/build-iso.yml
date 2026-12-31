@@ -55,7 +55,7 @@ jobs:
               sudo cp "$MODULE_PATH" "/root/isolinux/$module"
             fi
           done
-          ls -lh /root/isolinux
+          sudo ls -lh /root/isolinux
           test -s /root/isolinux/isolinux.bin
           test -s /root/isolinux/vesamenu.c32
 
