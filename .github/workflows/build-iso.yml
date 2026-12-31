@@ -28,6 +28,93 @@ jobs:
             syslinux-common grub-pc-bin grub-efi-amd64-bin \
             mtools dosfstools
 
+      - name: Prepare BIOS bootloader files
+        run: |
+          sudo mkdir -p /root/isolinux
+          ISOLINUX_BIN="$(dpkg -L isolinux | grep '/isolinux.bin        run: |
+          SCRIPT=/usr/lib/live/build/lb_chroot_linux-image
+          test -f "$SCRIPT"
+          sudo sed -i 's|/Contents-${LB_ARCHITECTURES}|/main/Contents-${LB_ARCHITECTURES}|g' "$SCRIPT"
+          grep -n 'Contents-' "$SCRIPT"
+
+      - name: Configure RASHEED OS
+        run: |
+          lb config \
+            --mode debian \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --initsystem systemd \
+            --security false \
+            --archive-areas "main contrib non-free-firmware"
+
+      - name: Build live ISO
+        run: sudo lb build
+
+      - name: Verify ISO
+        run: |
+          ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$ISO"
+          test -s "$ISO"
+          ls -lh "$ISO"
+          sha256sum "$ISO" | tee SHA256SUMS
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rasheed-os-royal-amd64
+          path: |
+            *.iso
+            SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+ | head -n 1)"
+          VESAMENU="$(dpkg -L syslinux-common | grep '/vesamenu.c32        run: |
+          SCRIPT=/usr/lib/live/build/lb_chroot_linux-image
+          test -f "$SCRIPT"
+          sudo sed -i 's|/Contents-${LB_ARCHITECTURES}|/main/Contents-${LB_ARCHITECTURES}|g' "$SCRIPT"
+          grep -n 'Contents-' "$SCRIPT"
+
+      - name: Configure RASHEED OS
+        run: |
+          lb config \
+            --mode debian \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --initsystem systemd \
+            --security false \
+            --archive-areas "main contrib non-free-firmware"
+
+      - name: Build live ISO
+        run: sudo lb build
+
+      - name: Verify ISO
+        run: |
+          ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$ISO"
+          test -s "$ISO"
+          ls -lh "$ISO"
+          sha256sum "$ISO" | tee SHA256SUMS
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rasheed-os-royal-amd64
+          path: |
+            *.iso
+            SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+ | head -n 1)"
+          test -n "$ISOLINUX_BIN"
+          test -n "$VESAMENU"
+          sudo cp "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
+          sudo cp "$VESAMENU" /root/isolinux/vesamenu.c32
+          ls -l /root/isolinux
+
       - name: Patch live-build Debian Contents index path
         run: |
           SCRIPT=/usr/lib/live/build/lb_chroot_linux-image
