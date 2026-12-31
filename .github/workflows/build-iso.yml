@@ -29,6 +29,17 @@ jobs:
             syslinux-common grub-pc-bin grub-efi-amd64-bin \
             mtools dosfstools
 
+      - name: Fix Debian Contents index path in live-build
+        run: |
+          SCRIPT=/usr/lib/live/build/lb_chroot_linux-image
+          test -f "$SCRIPT"
+          echo "Before patch:"
+          grep -n 'Contents-' "$SCRIPT"
+          sudo sed -i 's|/Contents-${LB_ARCHITECTURES}.gz|/main/Contents-${LB_ARCHITECTURES}.gz|g' "$SCRIPT"
+          echo "After patch:"
+          grep -n 'Contents-' "$SCRIPT"
+          grep -q '/main/Contents-' "$SCRIPT"
+
       - name: Configure RASHEED OS
         run: |
           lb config \
