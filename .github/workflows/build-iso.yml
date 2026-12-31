@@ -82,6 +82,9 @@ jobs:
             --archive-areas "main contrib non-free-firmware" \
             --syslinux-theme live-build
 
+      - name: Enable in-chroot compatibility hook
+        run: chmod +x config/hooks/normal/9999-rsvg-compat.hook.chroot
+
       - name: Build live ISO
         run: sudo lb build
 
