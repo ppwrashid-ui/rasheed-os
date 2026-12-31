@@ -29,35 +29,28 @@ jobs:
             syslinux-common grub-pc-bin grub-efi-amd64-bin \
             mtools dosfstools
 
-      - name: Prepare BIOS bootloader assets for live-build
+      - name: Stage BIOS bootloader assets inside the live system
         run: |
           set -euxo pipefail
-          sudo mkdir -p /root/isolinux
-          echo "Installed ISOLINUX files:"
-          dpkg -L isolinux | grep -E '/isolinux\.bin$' || true
-          echo "Installed Syslinux menu modules:"
-          dpkg -L syslinux-common | grep -E '/(vesamenu|menu)\.c32$' || true
+          DEST="config/includes.chroot/root/isolinux"
+          mkdir -p "$DEST"
           ISOLINUX_BIN="$(dpkg -L isolinux | grep -E '/isolinux\.bin$' | head -n 1)"
           VESAMENU="$(dpkg -L syslinux-common | grep -E '/vesamenu\.c32$' | head -n 1)"
-          if [ -z "$ISOLINUX_BIN" ] || [ ! -s "$ISOLINUX_BIN" ]; then
-            echo "::error::isolinux.bin not found in installed package"
-            exit 1
-          fi
-          if [ -z "$VESAMENU" ] || [ ! -s "$VESAMENU" ]; then
-            echo "::error::vesamenu.c32 not found in installed package"
-            exit 1
-          fi
-          sudo cp "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
-          sudo cp "$VESAMENU" /root/isolinux/vesamenu.c32
+          test -n "$ISOLINUX_BIN"
+          test -s "$ISOLINUX_BIN"
+          test -n "$VESAMENU"
+          test -s "$VESAMENU"
+          install -m 0644 "$ISOLINUX_BIN" "$DEST/isolinux.bin"
+          install -m 0644 "$VESAMENU" "$DEST/vesamenu.c32"
           for module in ldlinux.c32 libcom32.c32 libutil.c32 libgpl.c32 libmenu.c32; do
             MODULE_PATH="$(dpkg -L syslinux-common | grep -E "/$module$" | head -n 1 || true)"
             if [ -n "$MODULE_PATH" ] && [ -s "$MODULE_PATH" ]; then
-              sudo cp "$MODULE_PATH" "/root/isolinux/$module"
+              install -m 0644 "$MODULE_PATH" "$DEST/$module"
             fi
           done
-          sudo ls -lh /root/isolinux
-          sudo test -s /root/isolinux/isolinux.bin
-          sudo test -s /root/isolinux/vesamenu.c32
+          ls -lh "$DEST"
+          test -s "$DEST/isolinux.bin"
+          test -s "$DEST/vesamenu.c32"
 
       - name: Fix Debian Contents index path in live-build
         run: |
