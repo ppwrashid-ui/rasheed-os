@@ -1,0 +1,61 @@
+name: Build RASHEED OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - ".github/workflows/build-iso.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install live-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso isolinux \
+            syslinux-common grub-pc-bin grub-efi-amd64-bin \
+            mtools dosfstools
+
+      - name: Configure RASHEED OS
+        run: |
+          lb config \
+            --mode debian \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --debian-installer none \
+            --archive-areas "main contrib non-free-firmware"
+
+      - name: Build live ISO
+        run: sudo lb build
+
+      - name: Verify ISO
+        run: |
+          ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$ISO"
+          test -s "$ISO"
+          ls -lh "$ISO"
+          sha256sum "$ISO" | tee SHA256SUMS
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rasheed-os-royal-amd64
+          path: |
+            *.iso
+            SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
