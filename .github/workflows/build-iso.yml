@@ -29,33 +29,24 @@ jobs:
             syslinux-common grub-pc-bin grub-efi-amd64-bin \
             mtools dosfstools
 
-      - name: Stage BIOS bootloader assets at live-build host path
+      - name: Prepare local ISOLINUX theme for live-build
         run: |
           set -euxo pipefail
-          DEST="$GITHUB_WORKSPACE/config/includes.chroot/root/isolinux"
-          HOST_DEST="/root/isolinux"
-          sudo mkdir -p "$DEST" "$HOST_DEST"
-          ISOLINUX_BIN="$(dpkg -L isolinux | grep -E '/isolinux[.]bin$' | head -n 1)"
-          VESAMENU="$(dpkg -L syslinux-common | grep -E '/vesamenu[.]c32$' | head -n 1)"
-          test -n "$ISOLINUX_BIN"
+          SOURCE="/usr/share/live/build/bootloaders/isolinux"
+          DEST="config/bootloaders/isolinux"
+          test -d "$SOURCE"
+          sudo mkdir -p "$DEST"
+          sudo cp -aL "$SOURCE/." "$DEST/"
+          ISOLINUX_BIN="/usr/lib/ISOLINUX/isolinux.bin"
+          VESAMENU="/usr/lib/syslinux/modules/bios/vesamenu.c32"
           test -s "$ISOLINUX_BIN"
-          test -n "$VESAMENU"
           test -s "$VESAMENU"
           sudo install -m 0644 "$ISOLINUX_BIN" "$DEST/isolinux.bin"
           sudo install -m 0644 "$VESAMENU" "$DEST/vesamenu.c32"
-          sudo install -m 0644 "$ISOLINUX_BIN" "$HOST_DEST/isolinux.bin"
-          sudo install -m 0644 "$VESAMENU" "$HOST_DEST/vesamenu.c32"
-          for module in ldlinux.c32 libcom32.c32 libutil.c32 libgpl.c32 libmenu.c32; do
-            MODULE_PATH="$(dpkg -L syslinux-common | grep -E "/$module$" | head -n 1 || true)"
-            if [ -n "$MODULE_PATH" ] && [ -s "$MODULE_PATH" ]; then
-              sudo install -m 0644 "$MODULE_PATH" "$DEST/$module"
-            fi
-          done
-          sudo ls -lh "$DEST"
           sudo test -s "$DEST/isolinux.bin"
           sudo test -s "$DEST/vesamenu.c32"
-          sudo test -s "$HOST_DEST/isolinux.bin"
-          sudo test -s "$HOST_DEST/vesamenu.c32"
+          echo "Prepared local bootloader theme:"
+          find "$DEST" -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
 
       - name: Fix Debian Contents index path in live-build
         run: |
@@ -77,7 +68,7 @@ jobs:
             --binary-images iso-hybrid \
             --initsystem systemd \
             --security false \
-            --archive-areas "main contrib non-free-firmware"
+            --archive-areas "main contrib non-free-firmware" \\\n            --syslinux-theme live-build
 
       - name: Build live ISO
         run: sudo lb build
