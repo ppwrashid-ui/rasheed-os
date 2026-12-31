@@ -28,6 +28,13 @@ jobs:
             syslinux-common grub-pc-bin grub-efi-amd64-bin \
             mtools dosfstools
 
+      - name: Patch live-build Debian Contents index path
+        run: |
+          SCRIPT=/usr/lib/live/build/lb_chroot_linux-image
+          test -f "$SCRIPT"
+          sudo sed -i 's|/Contents-${LB_ARCHITECTURES}|/main/Contents-${LB_ARCHITECTURES}|g' "$SCRIPT"
+          grep -n 'Contents-' "$SCRIPT"
+
       - name: Configure RASHEED OS
         run: |
           lb config \
