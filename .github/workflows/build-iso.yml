@@ -43,7 +43,6 @@ jobs:
             --architectures amd64 \
             --binary-images iso-hybrid \
             --initsystem systemd \
-            --debian-installer none \
             --security false \
             --archive-areas "main contrib non-free-firmware"
 
